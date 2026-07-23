@@ -122,6 +122,10 @@ export const ordersApi = {
   updateStatus: (num, s)=> patch(`/orders/${num}/status/`, { status: s }),
 };
 
+export const paymentsApi = {
+  request: (orderId) => post(`/payments/request/${orderId}/`, {}),
+};
+
 function _qs(params) {
   const s = new URLSearchParams(
     Object.fromEntries(Object.entries(params).filter(([, v]) => v != null && v !== ""))

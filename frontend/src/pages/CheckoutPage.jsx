@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ShoppingBag, MapPin, FileText } from "lucide-react";
-import { ordersApi }       from "../api/client";
+import { ordersApi, paymentsApi } from "../api/client";
 import { useAuthStore }    from "../stores/authStore";
 import { useCartStore }    from "../stores/cartStore";
 import { toast }           from "../stores/toastStore";
@@ -53,7 +53,12 @@ export default function CheckoutPage() {
       };
       const order = await ordersApi.checkout(payload);
       await fetchCart(); // refresh (now empty)
-      navigate(`/order-confirmation/${order.order_number}`, { state: { order } });
+
+      // Ask our backend to start a Zarinpal payment for this order, then
+      // send the browser to the gateway URL it returns. We navigate the
+      // whole page (not react-router) because Zarinpal is an external site.
+      const { payment_url } = await paymentsApi.request(order.id);
+      window.location.href = payment_url;
     } catch (err) {
       if (err.status === 400 && err.data?.items) {
         toast.error("بعضی آیتم‌ها ناموجود شده‌اند. سبد خرید به‌روز شد.");

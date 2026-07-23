@@ -18,6 +18,18 @@ environ.Env.read_env(BASE_DIR / ".." / ".env")  # repo-root .env
 
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 
+# --- Zarinpal payment gateway ---
+# For sandbox testing, any arbitrary UUID-format string works as the
+# merchant_id — Zarinpal's official docs confirm this
+# (https://www.zarinpal.com/docs/paymentGateway/sandBox). Swap in the
+# real merchant_id from Omid before going to production.
+ZARINPAL_MERCHANT_ID = env("ZARINPAL_MERCHANT_ID", default="")
+ZARINPAL_SANDBOX = env.bool("ZARINPAL_SANDBOX", default=True)
+
+# Base URL of the React frontend — used to build the redirect link the
+# customer's browser lands on after returning from Zarinpal.
+FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
